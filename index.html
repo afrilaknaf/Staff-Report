@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Attendance System</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #1e293b;
+            color: white;
+            padding: 20px;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+        }
+
+        .sidebar input {
+            width: 100%;
+            padding: 6px;
+            margin: 5px 0;
+        }
+
+        .sidebar button {
+            width: 100px;
+            padding: 6px;
+            margin-bottom: 10px;
+            background: #16a34a;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar li {
+            padding: 6px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            font-size: 14px;
+        }
+
+        .delete-btn {
+            padding: 2px 6px;
+            font-size: 11px;
+            background: red;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            background: #f1f5f9;
+        }
+
+        select,
+        input,
+        button {
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+        }
+
+        .main button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        h3 {
+            margin-top: 20px;
+        }
+
+        .section-list li {
+            padding: 4px 0;
+        }
+
+        .date-text {
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .delete-report {
+            background: red !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h3>All Students</h3>
+
+        <input type="text" id="newStudent" placeholder="Add New Student">
+        <button onclick="addStudent()">Add Student</button>
+
+        <ul id="studentList"></ul>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <div class="date-text">
+            Date: <span id="todayDate"></span>
+        </div>
+
+        <!-- PRESENT -->
+        <h3>Present</h3>
+
+        <select id="presentSelect"></select>
+        <input type="text" id="timeInput" placeholder="Time (10-12)">
+        <input type="text" id="topicInput" placeholder="Topic">
+        <button onclick="addPresent()">Add Present</button>
+
+        <ul id="presentList" class="section-list"></ul>
+
+        <!-- COMPLETED -->
+        <h3>Completed</h3>
+
+        <select id="completedSelect"></select>
+        <input type="text" id="completedNote" placeholder="What is going / Note">
+        <button onclick="addCompleted()">Add Completed</button>
+
+        <h3>Updated</h3>
+
+        <input type="text" id="updatedInput" placeholder="Enter Updated Topic">
+        <button onclick="addUpdated()">Add Updated</button>
+
+        <ul id="updatedList" class="section-list"></ul>
+
+        <!-- ACTION BUTTONS -->
+        <button onclick="copyReport()">Copy Report</button>
+        <button class="delete-report" onclick="deleteReport()">Delete Report Only</button>
+
+    </div>
+
+    <script>
+
+        // Load Students
+        let allStudents = JSON.parse(localStorage.getItem("allStudents")) || [
+            "Preetha", "Brindha", "Boopesh", "Mugunthan"
+        ];
+
+        // Load Report
+        let presentStudents = JSON.parse(localStorage.getItem("presentStudents")) || [];
+        let completedStudents = JSON.parse(localStorage.getItem("completedStudents")) || [];
+        let updatedTopics = JSON.parse(localStorage.getItem("updatedTopics")) || [];
+
+        function saveStudents() {
+            localStorage.setItem("allStudents", JSON.stringify(allStudents));
+        }
+
+        function saveReport() {
+            localStorage.setItem("presentStudents", JSON.stringify(presentStudents));
+            localStorage.setItem("completedStudents", JSON.stringify(completedStudents));
+            localStorage.setItem("updatedTopics", JSON.stringify(updatedTopics));
+        }
+
+        function formatDate() {
+            let today = new Date();
+            return today.getDate().toString().padStart(2, "0") + "/" +
+                (today.getMonth() + 1).toString().padStart(2, "0") + "/" +
+                today.getFullYear().toString().slice(-2);
+        }
+
+        document.getElementById("todayDate").innerText = formatDate();
+
+        function renderStudents() {
+
+            let sidebar = document.getElementById("studentList");
+            let presentSelect = document.getElementById("presentSelect");
+            let completedSelect = document.getElementById("completedSelect");
+
+            sidebar.innerHTML = "";
+            presentSelect.innerHTML = "";
+            completedSelect.innerHTML = "";
+
+            allStudents.forEach((name, index) => {
+
+                let li = document.createElement("li");
+
+                li.innerHTML = `
+                    ${index + 1}) ${name}
+                    <button class="delete-btn" onclick="deleteStudent(${index})">X</button>
+                `;
+
+                sidebar.appendChild(li);
+
+                presentSelect.appendChild(new Option(name, name));
+                completedSelect.appendChild(new Option(name, name));
+            });
+        }
+
+        function addStudent() {
+
+            let name = document.getElementById("newStudent").value.trim();
+            if (!name) return;
+
+            if (allStudents.includes(name)) {
+                alert("Student already exists");
+                return;
+            }
+
+            allStudents.push(name);
+            saveStudents();
+            renderStudents();
+            document.getElementById("newStudent").value = "";
+        }
+
+        function displayUpdated() {
+
+            let list = document.getElementById("updatedList");
+            list.innerHTML = "";
+
+            updatedTopics.forEach((item, i) => {
+                let li = document.createElement("li");
+                li.innerText = item;
+                list.appendChild(li);
+            });
+        }
+
+        function deleteStudent(index) {
+
+            if (!confirm("Delete this student permanently?")) return;
+
+            let removedName = allStudents[index];
+
+            allStudents.splice(index, 1);
+
+            presentStudents = presentStudents.filter(s => s.name !== removedName);
+            completedStudents = completedStudents.filter(s => s.name !== removedName);
+
+            saveStudents();
+            saveReport();
+
+            renderStudents();
+            displayPresent();
+            displayCompleted();
+        }
+
+        function addPresent() {
+
+            let name = document.getElementById("presentSelect").value;
+            let time = document.getElementById("timeInput").value.trim();
+            let topic = document.getElementById("topicInput").value.trim();
+
+            if (!time || !topic) {
+                alert("Enter time & topic");
+                return;
+            }
+
+            if (presentStudents.some(s => s.name === name)) {
+                alert("Already added");
+                return;
+            }
+
+            presentStudents.push({ name, time, topic });
+            saveReport();
+            displayPresent();
+
+            document.getElementById("timeInput").value = "";
+            document.getElementById("topicInput").value = "";
+        }
+
+        function displayPresent() {
+
+            let list = document.getElementById("presentList");
+            list.innerHTML = "";
+
+            presentStudents.forEach((s, i) => {
+                let li = document.createElement("li");
+                li.innerText = (i + 1) + ") " + s.name + " (" + s.time + ") (" + s.topic + ")";
+                list.appendChild(li);
+            });
+        }
+
+        function addUpdated() {
+
+            let text = document.getElementById("updatedInput").value.trim();
+
+            if (!text) {
+                alert("Enter updated topic");
+                return;
+            }
+
+            updatedTopics.push(text);
+            saveReport();
+            displayUpdated();
+
+            document.getElementById("updatedInput").value = "";
+        }
+
+        function addCompleted() {
+
+            let name = document.getElementById("completedSelect").value;
+            let note = document.getElementById("completedNote").value.trim();
+
+            if (!note) {
+                alert("Enter note");
+                return;
+            }
+
+            if (completedStudents.some(s => s.name === name)) {
+                alert("Already completed");
+                return;
+            }
+
+            completedStudents.push({ name, note });
+            saveReport();
+            displayCompleted();
+
+            document.getElementById("completedNote").value = "";
+        }
+
+        function displayCompleted() {
+
+            let list = document.getElementById("completedList");
+            list.innerHTML = "";
+
+            completedStudents.forEach((s, i) => {
+                let li = document.createElement("li");
+                li.innerText = (i + 1) + ") " + s.name + " (" + s.note + ")";
+                list.appendChild(li);
+            });
+        }
+
+        function deleteReport() {
+
+            if (!confirm("Delete only report?")) return;
+
+            presentStudents = [];
+            completedStudents = [];
+            updatedTopics = [];
+
+            saveReport();
+            displayPresent();
+            displayCompleted();
+            displayUpdated();
+        }
+
+        function copyReport() {
+
+            let report = formatDate() + "\n\n";
+            let count = 1;
+
+            presentStudents.forEach(s => {
+                report += count + ". " + s.name + " (" + s.time + ") (" + s.topic + ")\n\n";
+                count++;
+            });
+
+            if (completedStudents.length > 0) {
+                report += "Completed\n\n";
+                completedStudents.forEach(s => {
+                    report += count + ". " + s.name + " (" + s.note + ")\n\n";
+                    count++;
+                });
+            }
+
+            let absent = allStudents.filter(name =>
+                !presentStudents.some(p => p.name === name) &&
+                !completedStudents.some(c => c.name === name)
+            );
+
+            if (absent.length > 0) {
+                report += "Absent\n\n";
+                absent.forEach(name => {
+                    report += count + ". " + name + "\n\n";
+                    count++;
+                });
+            }
+
+            if (updatedTopics.length > 0) {
+                report += "Updated\n\n";
+                updatedTopics.forEach(item => {
+                    report += item + "\n\n";   // ✅ no numbering
+                });
+            }
+
+            navigator.clipboard.writeText(report);
+            alert("Report Copied ✅");
+        }
+
+        renderStudents();
+        displayPresent();
+        displayCompleted();
+        displayUpdated();
+
+    </script>
+
+</body>
+
+</html>
+
+
