@@ -286,9 +286,34 @@
 
             presentStudents.forEach((s, i) => {
                 let li = document.createElement("li");
-                li.innerText = (i + 1) + ") " + s.name + " (" + s.time + ") (" + s.topic + ")";
+
+                li.innerHTML = `
+        ${(i + 1)}) ${s.name} (${s.time}) (${s.topic})
+        <button class="delete-btn" onclick="editPresent(${i})" style="background:orange;width:80px;height:25px;">Edit</button>
+    `;
+
                 list.appendChild(li);
             });
+        }
+
+        function editPresent(index) {
+
+            let newTime = prompt("Edit Time:", presentStudents[index].time);
+            if (newTime === null) return;
+
+            let newTopic = prompt("Edit Topic:", presentStudents[index].topic);
+            if (newTopic === null) return;
+
+            if (!newTime.trim() || !newTopic.trim()) {
+                alert("Time & Topic cannot be empty");
+                return;
+            }
+
+            presentStudents[index].time = newTime.trim();
+            presentStudents[index].topic = newTopic.trim();
+
+            saveReport();
+            displayPresent();
         }
 
         function addUpdated() {
@@ -407,5 +432,3 @@
 </body>
 
 </html>
-
-
