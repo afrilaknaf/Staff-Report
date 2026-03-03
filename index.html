@@ -138,6 +138,8 @@
         <input type="text" id="completedNote" placeholder="What is going / Note">
         <button onclick="addCompleted()">Add Completed</button>
 
+        <ul id="completedList" class="section-list"></ul>
+
         <h3>Updated</h3>
 
         <input type="text" id="updatedInput" placeholder="Enter Updated Topic">
@@ -359,9 +361,11 @@
             let list = document.getElementById("completedList");
             list.innerHTML = "";
 
+            let startNumber = presentStudents.length + 1;
+
             completedStudents.forEach((s, i) => {
                 let li = document.createElement("li");
-                li.innerText = (i + 1) + ") " + s.name + " (" + s.note + ")";
+                li.innerText = (startNumber + i) + ") " + s.name + " (" + s.note + ")";
                 list.appendChild(li);
             });
         }
